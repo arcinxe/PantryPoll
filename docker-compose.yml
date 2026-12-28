@@ -1,0 +1,80 @@
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-stocksy}
+      POSTGRES_USER: ${POSTGRES_USER:-stocksy}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the environment}
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-stocksy} -d ${POSTGRES_DB:-stocksy}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [internal, db-host-access]
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      API_PORT: 3001
+      DATABASE_URL: postgres://${POSTGRES_USER:-stocksy}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the environment}@db:5432/${POSTGRES_DB:-stocksy}
+      APP_ORIGIN: ${APP_ORIGIN:?Set APP_ORIGIN in the environment}
+      UPLOAD_DIR: /var/lib/stocksy/uploads
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in the environment}
+      ADMIN_SESSION_TTL_DAYS: ${ADMIN_SESSION_TTL_DAYS:-14}
+      GUEST_COOKIE_TTL_DAYS: ${GUEST_COOKIE_TTL_DAYS:-365}
+      MAX_PHOTO_BYTES: ${MAX_PHOTO_BYTES:-5242880}
+    volumes:
+      - uploaded_photos:/var/lib/stocksy/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+    expose: ["3001"]
+    networks: [internal]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    restart: unless-stopped
+    environment:
+      HOST: 0.0.0.0
+      PORT: 3000
+      API_INTERNAL_URL: http://api:3001/api
+      ORIGIN: ${APP_ORIGIN:?Set APP_ORIGIN in the environment}
+      ADDRESS_HEADER: ${ADDRESS_HEADER:-}
+      XFF_DEPTH: ${XFF_DEPTH:-1}
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${WEB_PORT:-3000}:3000"
+    networks: [internal]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres_data:
+  uploaded_photos:
+
+networks:
+  internal:
+    internal: true
+  db-host-access:
