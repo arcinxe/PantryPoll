@@ -1,14 +1,21 @@
+<script lang="ts">
+  import { onMount } from 'svelte';
+  import { chooseLanguage, translate, type Language } from '#lib/localization.ts';
+  let locale=$state<Language>('en');
+  const tr=(key:string)=>translate(locale,key);
+  onMount(()=>{locale=chooseLanguage(navigator.languages.length?navigator.languages:[navigator.language],localStorage.getItem('stocksy-language'));const sync=(event:Event)=>{const next=(event as CustomEvent<Language>).detail;if(next==='pl'||next==='en')locale=next;};window.addEventListener('stocksy-language-change',sync);return()=>window.removeEventListener('stocksy-language-change',sync);});
+</script>
 <svelte:head>
-  <title>Stocksy</title>
-  <meta name="description" content="Private, invitation-based catalogs for your collections." />
+  <title>{tr('Stocksy')}</title>
+  <meta name="description" content={tr('Private, invitation-based catalogs for your collections.')} />
 </svelte:head>
 
 <main>
   <section class="hero">
-    <p class="eyebrow">A catalogue for sharing</p>
+    <p class="eyebrow">{tr('A catalogue for sharing')}</p>
     <h1>Stocksy</h1>
-    <p>Manage your collections and share a guest catalogue when the moment is right.</p>
-    <a href="/admin/login">Administrator sign in</a>
+    <p>{tr('Manage your collections and share a guest catalogue when the moment is right.')}</p>
+    <a href="/admin/login">{tr('Administrator sign in')}</a>
   </section>
 </main>
 

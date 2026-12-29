@@ -1,10 +1,12 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { chooseLanguage, translate, type Language } from '#lib/localization.ts';
   let { children } = $props();
   let theme = $state<'system' | 'light' | 'dark'>('system');
   let effective = $state<'light' | 'dark'>('light');
-  let polish = $state(false);
+  let language = $state<Language>('en');
 
+  function applyLanguage(next:Language,persist=true){language=next;if(persist)localStorage.setItem('stocksy-language',next);document.documentElement.lang=next==='pl'?'pl-PL':'en-US';window.dispatchEvent(new CustomEvent('stocksy-language-change',{detail:next}));}
   function applyTheme(next: 'system' | 'light' | 'dark') {
     theme = next;
     if (typeof localStorage !== 'undefined') localStorage.setItem('stocksy-theme', next);
@@ -15,22 +17,23 @@
   onMount(() => {
     const saved = localStorage.getItem('stocksy-theme');
     applyTheme(saved === 'light' || saved === 'dark' ? saved : 'system');
-    const syncLanguage = () => { polish = location.pathname.startsWith('/i/') && document.documentElement.lang.toLowerCase().startsWith('pl'); };
-    const languageObserver = new MutationObserver(syncLanguage);
-    languageObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
-    syncLanguage();
+    applyLanguage(chooseLanguage(navigator.languages.length ? navigator.languages : [navigator.language], localStorage.getItem('stocksy-language')));
     const media = matchMedia('(prefers-color-scheme: dark)');
     const changed = () => { if (theme === 'system') applyTheme('system'); };
+    const syncLanguage = (event:Event) => { const next=(event as CustomEvent<Language>).detail; if(next==='en'||next==='pl'){language=next;document.documentElement.lang=next==='pl'?'pl-PL':'en-US';} };
     media.addEventListener('change', changed);
-    return () => { media.removeEventListener('change', changed); languageObserver.disconnect(); };
+    window.addEventListener('stocksy-language-change', syncLanguage);
+    return () => { media.removeEventListener('change', changed); window.removeEventListener('stocksy-language-change', syncLanguage); };
   });
 </script>
 
 {@render children()}
-<div class="theme-control" aria-label="Color theme">
-  <label for="theme-choice">{polish ? 'Motyw' : 'Theme'}</label>
+<div class="theme-control" aria-label={translate(language,'Theme')}>
+  <label for="language-choice">{translate(language,'Language')}</label>
+  <select id="language-choice" value={language} onchange={(event)=>applyLanguage(event.currentTarget.value as Language)}><option value="en">{translate(language,'English')}</option><option value="pl">{translate(language,'Polish')}</option></select>
+  <label for="theme-choice">{translate(language,'Theme')}</label>
   <select id="theme-choice" value={theme} onchange={(event) => applyTheme(event.currentTarget.value as 'system' | 'light' | 'dark')}>
-    <option value="system">{polish ? 'Urządzenie' : 'Device'}</option><option value="light">{polish ? 'Jasny' : 'Light'}</option><option value="dark">{polish ? 'Ciemny' : 'Dark'}</option>
+    <option value="system">{translate(language,'Device')}</option><option value="light">{translate(language,'Light')}</option><option value="dark">{translate(language,'Dark')}</option>
   </select>
 </div>
 

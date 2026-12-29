@@ -1,5 +1,10 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
+  import { onMount } from 'svelte';
+  import { chooseLanguage, translate, type Language } from '#lib/localization.ts';
+  let locale=$state<Language>('en');
+  const tr=(key:string)=>translate(locale,key);
+  onMount(()=>{locale=chooseLanguage(navigator.languages.length?navigator.languages:[navigator.language],localStorage.getItem('stocksy-language'));const sync=(event:Event)=>{const next=(event as CustomEvent<Language>).detail;if(next==='pl'||next==='en')locale=next;};window.addEventListener('stocksy-language-change',sync);return()=>window.removeEventListener('stocksy-language-change',sync);});
   let username = $state('');
   let password = $state('');
   let error = $state('');
@@ -10,23 +15,23 @@
     try {
       const response = await fetch('/api/admin/auth/login', { method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({username,password}) });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.message ?? 'Sign in failed.');
+      if (!response.ok) throw new Error(result.message ?? tr('Sign in failed.'));
       await goto('/admin');
-    } catch (reason) { error = reason instanceof Error ? reason.message : 'Sign in failed.'; }
+    } catch (reason) { error = reason instanceof Error ? reason.message : tr('Sign in failed.'); }
     finally { busy = false; }
   }
 </script>
 
-<svelte:head><title>Administrator sign in · Stocksy</title></svelte:head>
+<svelte:head><title>{tr('Administrator sign in · Stocksy')}</title></svelte:head>
 <main class="page">
   <a class="brand" href="/"><img src="/stocksy-mark.svg" alt="" />Stocksy</a>
   <section class="panel">
-    <p class="eyebrow">Private workspace</p><h1>Welcome back</h1><p class="muted">Sign in to manage your catalogues and invitations.</p>
+    <p class="eyebrow">{tr('Private workspace')}</p><h1>{tr('Welcome back')}</h1><p class="muted">{tr('Sign in to manage your catalogues and invitations.')}</p>
     <form onsubmit={submit}>
-      <label>Username<input autocomplete="username" bind:value={username} required /></label>
-      <label>Password<input type="password" autocomplete="current-password" bind:value={password} required /></label>
+      <label>{tr('Username')}<input autocomplete="username" bind:value={username} required /></label>
+      <label>{tr('Password')}<input type="password" autocomplete="current-password" bind:value={password} required /></label>
       {#if error}<p class="error" role="alert">{error}</p>{/if}
-      <button disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
+      <button disabled={busy}>{busy ? tr('Signing in…') : tr('Sign in')}</button>
     </form>
   </section>
 </main>
