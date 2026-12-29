@@ -1,6 +1,8 @@
-# Stocksy
+# PantryPoll
 
-Stocksy is a self-hosted catalogue and invitation app for household collections. The NestJS API owns validation, permissions, invitation access, and response rules. SvelteKit serves the admin and guest interfaces from one origin. PostgreSQL stores the relational data and template-defined JSONB item values; item photos live on a persistent local volume.
+> Gimme this, not that!
+
+PantryPoll is a self-hosted catalogue and invitation app for household collections. The NestJS API owns validation, permissions, invitation access, and response rules. SvelteKit serves the admin and guest interfaces from one origin. PostgreSQL stores the relational data and template-defined JSONB item values; item photos live on a persistent local volume.
 
 ## Requirements
 
@@ -14,7 +16,7 @@ Stocksy is a self-hosted catalogue and invitation app for household collections.
 1. Copy `.env.example` to `.env` and set unique values for `POSTGRES_PASSWORD` and `ADMIN_PASSWORD`. The first administrator password must contain at least 14 characters.
 2. Start PostgreSQL, or use an existing local PostgreSQL database matching `DATABASE_URL`. When local apps connect to the Compose database, make `DATABASE_URL` use the same credentials as `POSTGRES_USER`, `POSTGRES_PASSWORD`, and `POSTGRES_DB`.
 3. Install the locked dependencies with `npm ci`.
-4. Apply migrations with `npm run db:migrate:dev --workspace @stocksy/api`.
+4. Apply migrations with `npm run db:migrate:dev --workspace @pantrypoll/api`.
 5. Start both applications with `npm run dev`.
 
 The web app is at `http://localhost:3000`; the API is at `http://localhost:3001/api`. The API creates the first administrator from `ADMIN_USERNAME` and `ADMIN_PASSWORD` when the database has no administrator. Later starts do not replace the password from environment variables.
@@ -32,8 +34,8 @@ The PostgreSQL integration tests delete their fixture rows before each case. Use
 
 ```sh
 createdb -U stocksy stocksy_test
-DATABASE_URL=postgres://stocksy:your-password@localhost:5432/stocksy_test npm run db:migrate:dev --workspace @stocksy/api
-STOCKSY_TEST_DATABASE_URL=postgres://stocksy:your-password@localhost:5432/stocksy_test npm run test:integration --workspace @stocksy/api
+DATABASE_URL=postgres://stocksy:your-password@localhost:5432/stocksy_test npm run db:migrate:dev --workspace @pantrypoll/api
+STOCKSY_TEST_DATABASE_URL=postgres://stocksy:your-password@localhost:5432/stocksy_test npm run test:integration --workspace @pantrypoll/api
 ```
 
 The integration suite covers invitation-scoped selection capacity, unlimited and unavailable quantities, quantity changes with existing claims, selection release, shared vote caps under concurrent requests, direction changes, vote removal, and database-enforced invitation/guest/item pairing.
@@ -59,18 +61,18 @@ Database and photo data are separate. Stop the API while taking a paired backup 
 
 ```sh
 docker compose stop api
-docker compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB"' > stocksy.sql
-docker run --rm -v stocksy_uploaded_photos:/data -v "$PWD":/backup alpine \
-  tar -czf /backup/stocksy-photos.tar.gz -C /data .
+docker compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB"' > pantrypoll.sql
+docker run --rm -v pantrypoll_uploaded_photos:/data -v "$PWD":/backup alpine \
+  tar -czf /backup/pantrypoll-photos.tar.gz -C /data .
 docker compose start api
 ```
 
 Restore the SQL dump into the configured database and the archive into the `uploaded_photos` volume, then start the API. For example, with the API stopped:
 
 ```sh
-cat stocksy.sql | docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" "$POSTGRES_DB"'
-docker run --rm -v stocksy_uploaded_photos:/data -v "$PWD":/backup alpine \
-  sh -c 'tar -xzf /backup/stocksy-photos.tar.gz -C /data'
+cat pantrypoll.sql | docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" "$POSTGRES_DB"'
+docker run --rm -v pantrypoll_uploaded_photos:/data -v "$PWD":/backup alpine \
+  sh -c 'tar -xzf /backup/pantrypoll-photos.tar.gz -C /data'
 docker compose up -d
 ```
 

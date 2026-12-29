@@ -1,17 +1,17 @@
-# Stocksy — Product and Technical Specification
+# PantryPoll — Product and Technical Specification
 
 **Document version:** 1.0  
 **Date:** 2026-12-28  
 **Status:** Approved product direction; implementation not started  
-**Working name:** Stocksy
+**Working name:** PantryPoll
 
 ## 1. Product summary
 
-Stocksy is a self-hosted web application for managing several kinds of household inventories and sharing selected inventories with guests through temporary links and QR codes.
+PantryPoll is a self-hosted web application for managing several kinds of household inventories and sharing selected inventories with guests through temporary links and QR codes.
 
 The initial use case is a tea catalogue: the administrator manages the teas at home, creates a temporary guest link, and lets visitors browse the catalogue and select teas they would like to try. The same application must also support other inventories such as beers, SodaStream concentrates, pizza toppings, and future categories without requiring application code changes for every new category.
 
-Stocksy has two user-facing areas:
+PantryPoll has two user-facing areas:
 
 1. **Administration:** a private, English-language interface for one administrator to create templates, manage inventories and products, create invitations, and inspect guest responses.
 2. **Guest catalogue:** a mobile-first, read-only catalogue apart from the interaction defined by each template. Guests enter a nickname, browse the inventories included in their invitation, and can select, vote, or simply browse depending on the template.
@@ -85,7 +85,7 @@ Guests cannot edit inventory data, templates, photos, quantities, or invitation 
 
 ## 5. Template system
 
-Templates are the core extensibility mechanism. Stocksy must not contain special hardcoded schemas for tea, beer, toppings, or other named categories.
+Templates are the core extensibility mechanism. PantryPoll must not contain special hardcoded schemas for tea, beer, toppings, or other named categories.
 
 ### 5.1 Template settings
 
@@ -256,7 +256,7 @@ The administrator must be able to create a new invitation by:
 4. Setting whether guests may see aggregate responses from other guests.
 5. Creating the invitation.
 
-On creation, Stocksy must generate:
+On creation, PantryPoll must generate:
 
 - A unique, cryptographically random invitation URL/token.
 - A QR code encoding the same URL.
@@ -308,20 +308,20 @@ Guest identity must be anonymous and browser-based. No guest account, email addr
 
 ### 9.1 First visit
 
-- When a browser first joins an invitation, Stocksy asks the guest to enter a nickname.
+- When a browser first joins an invitation, PantryPoll asks the guest to enter a nickname.
 - The backend creates an anonymous guest identity and associates it with the browser using a high-entropy opaque credential in a persistent, secure, HttpOnly cookie.
 - The credential must not be the guest's visible nickname or a guessable ID.
 - The database must store a hash of the credential rather than the usable cookie value.
 
 ### 9.2 Returning visits and nickname changes
 
-- The same browser should be recognized on later visits, including visits to other invitations hosted by the same Stocksy instance.
+- The same browser should be recognized on later visits, including visits to other invitations hosted by the same PantryPoll instance.
 - The guest's most recently used nickname should be remembered and prefilled for future invitations.
 - The guest can change the nickname without creating a new guest identity.
 - Each invitation stores the nickname used for that guest's participation in that invitation. Changing a nickname in one invitation should update that invitation's displayed nickname while leaving the hidden identity unchanged; it should not rewrite the guest's name in previously completed invitations.
-- A new browser, a different device, or a cleared cookie may create a new anonymous identity. Stocksy does not attempt to identify the same human across browsers or devices.
+- A new browser, a different device, or a cleared cookie may create a new anonymous identity. PantryPoll does not attempt to identify the same human across browsers or devices.
 
-The guest identity cookie must be scoped to the Stocksy origin, use `Secure` in production, `HttpOnly`, an appropriate `SameSite` policy, and a documented expiration period.
+The guest identity cookie must be scoped to the PantryPoll origin, use `Secure` in production, `HttpOnly`, an appropriate `SameSite` policy, and a documented expiration period.
 
 ## 10. Guest interface requirements
 
@@ -428,7 +428,7 @@ Use the latest mutually compatible stable releases at implementation time rather
 
 ### 12.2 Why PostgreSQL instead of MongoDB
 
-Stocksy has meaningful relational relationships and invariants: an invitation contains selected inventories; items belong to inventories; guests participate in invitations; selections and votes belong to a guest, invitation, and item. These are natural relational records.
+PantryPoll has meaningful relational relationships and invariants: an invitation contains selected inventories; items belong to inventories; guests participate in invitations; selections and votes belong to a guest, invitation, and item. These are natural relational records.
 
 Custom template fields do not require a schemaless database. Store template field definitions as structured records and each item's custom field values in a PostgreSQL `JSONB` column. This gives the application flexible user-defined attributes while retaining foreign keys, unique constraints, transactions, indexes, and relational queries for the core data.
 
@@ -447,7 +447,7 @@ For new components, prefer the current Svelte 5 runes style consistently. Use Sv
 Use a small TypeScript monorepo/workspace with separate deployable applications:
 
 ```text
-stocksy/
+pantrypoll/
   apps/
     api/                 # NestJS backend
     web/                 # SvelteKit frontend
@@ -457,7 +457,7 @@ stocksy/
   docker-compose.yml
   .env.example
   README.md
-  STOCKSY_SPEC.md
+  PANTRYPOLL_SPEC.md
 ```
 
 The exact folder layout may be adjusted if the chosen tooling requires it, but keep the API and frontend clearly separated. Avoid microservices.

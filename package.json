@@ -1,5 +1,5 @@
 {
-  "name": "stocksy",
+  "name": "pantrypoll",
   "private": true,
   "version": "0.1.0",
   "workspaces": [
@@ -11,11 +11,11 @@
     "node": ">=22.17"
   },
   "scripts": {
-    "build": "npm run build --workspace @stocksy/contracts && npm run build --workspace @stocksy/api && npm run build --workspace @stocksy/web",
-    "check": "npm run build --workspace @stocksy/contracts && npm run check --workspace @stocksy/api && npm run check --workspace @stocksy/web",
-    "test": "npm run test --workspace @stocksy/api && npm run test --workspace @stocksy/web",
-    "db:migrate": "npm run db:migrate --workspace @stocksy/api",
-    "dev": "npm run build --workspace @stocksy/contracts && (npm run dev --workspace @stocksy/api & npm run dev --workspace @stocksy/web)"
+    "build": "npm run build --workspace @pantrypoll/contracts && npm run build --workspace @pantrypoll/api && npm run build --workspace @pantrypoll/web",
+    "check": "npm run build --workspace @pantrypoll/contracts && npm run check --workspace @pantrypoll/api && npm run check --workspace @pantrypoll/web",
+    "test": "npm run test --workspace @pantrypoll/api && npm run test --workspace @pantrypoll/web",
+    "db:migrate": "npm run db:migrate --workspace @pantrypoll/api",
+    "dev": "npm run build --workspace @pantrypoll/contracts && (npm run dev --workspace @pantrypoll/api & npm run dev --workspace @pantrypoll/web)"
   },
   "allowScripts": {
     "argon2@0.44.0": true,

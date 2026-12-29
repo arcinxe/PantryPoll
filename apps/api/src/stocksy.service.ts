@@ -5,7 +5,7 @@ import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import * as argon2 from 'argon2';
 import QRCode from 'qrcode';
-import type { FieldType, InteractionMode } from '@stocksy/contracts';
+import type { FieldType, InteractionMode } from '@pantrypoll/contracts';
 import { DB, StocksyDatabase } from './db/database.module';
 import { resultRows } from './db/query';
 

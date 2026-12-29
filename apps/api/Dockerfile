@@ -6,7 +6,7 @@ COPY apps/web/package.json apps/web/package.json
 COPY packages/contracts/package.json packages/contracts/package.json
 RUN npm ci
 COPY . .
-RUN npm run build --workspace @stocksy/contracts && npm run build --workspace @stocksy/api
+RUN npm run build --workspace @pantrypoll/contracts && npm run build --workspace @pantrypoll/api
 RUN npm prune --omit=dev
 
 FROM node:26-alpine
