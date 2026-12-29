@@ -239,6 +239,20 @@ integration('PostgreSQL response invariants',()=>{
     await expect(service.invitationResults(revokedId)).resolves.toMatchObject({invitation:{status:'revoked'}});
   });
 
+  it('clears invitation selections and guest catalogues reflect the cleared state',async()=>{
+    const template=await service.createTemplate({name:'Clear selections fixture',interactionMode:'select'});
+    const inventory=await service.createInventory({templateId:template.id,namePl:'Wybory'});
+    const item=await service.createItem(inventory.id,{namePl:'Herbata'});
+    const invitation=await service.createInvitation({inventoryIds:[inventory.id],expiresAt:future(),showAggregateResponses:true});
+    const guest=await service.joinInvitation(invitation.token,'Guest');
+    await service.selectItem(invitation.token,guest.token,item.id,true);
+    expect((await service.guestCatalogue(invitation.token,guest.token,{})).inventories[0].items[0].mySelection).toBe(true);
+    await expect(service.clearInvitationSelections(invitation.id)).resolves.toMatchObject({ok:true,cleared:1});
+    const catalogue=await service.guestCatalogue(invitation.token,guest.token,{});
+    expect(catalogue.inventories[0].items[0].mySelection).toBe(false);
+    expect(catalogue.inventories[0].items[0].aggregate.selectedCount).toBe(0);
+  });
+
   it('reports item warnings after an incompatible field change and retains archived field values',async()=>{
     const template=await service.createTemplate({name:'Evolution fixture',interactionMode:'browse_only',fields:[{key:'strength',type:'number',adminLabelEn:'Strength',guestLabelPl:'Moc',required:false,guestVisible:true}]});
     const inventory=await service.createInventory({templateId:template.id,namePl:'Ewolucja'});

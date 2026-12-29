@@ -204,6 +204,15 @@ export class StocksyService {
     return { ok: true };
   }
 
+  async clearInvitationSelections(id: string) {
+    return this.db.transaction(async (tx) => {
+      const invitation = rows<Row>(await tx.execute(sql`select id from invitations where id=${id} for update`))[0];
+      if (!invitation) throw new NotFoundException('Invitation not found.');
+      const deleted = rows<Row>(await tx.execute(sql`delete from selections where invitation_id=${id} returning item_id`));
+      return { ok: true, cleared: deleted.length };
+    });
+  }
+
   async deleteInvitation(id: string) {
     await this.getInvitationById(id);
     await this.db.execute(sql`delete from invitations where id=${id}`);

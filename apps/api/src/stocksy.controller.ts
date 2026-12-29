@@ -120,6 +120,10 @@ export class StocksyController {
   revokeInvitation(@Param('id',ParseUUIDPipe) id:string,@Req() request:Request) { assertOrigin(request); return this.service.revokeInvitation(id); }
 
   @UseGuards(AdminGuard)
+  @Delete('admin/invitations/:id/selections')
+  clearInvitationSelections(@Param('id',ParseUUIDPipe) id:string,@Req() request:Request) { assertOrigin(request); return this.service.clearInvitationSelections(id); }
+
+  @UseGuards(AdminGuard)
   @Delete('admin/invitations/:id')
   deleteInvitation(@Param('id',ParseUUIDPipe) id:string,@Body() body:Record<string,unknown>,@Req() request:Request) { assertOrigin(request); if(body.confirmed!==true) throw new BadRequestException('Confirm deletion to remove this invitation and its responses.'); return this.service.deleteInvitation(id); }
 
