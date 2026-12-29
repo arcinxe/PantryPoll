@@ -273,7 +273,10 @@ export class StocksyService {
     const { participation } = await this.getParticipation(invitation.id, credential);
     const filterMap = parseFilters(filters);
     const inventories = rows<Row>(await this.db.execute(sql`select i.*,t.interaction_mode,t.max_votes_per_guest,t.id template_id from invitation_inventories ii join inventories i on i.id=ii.inventory_id join templates t on t.id=i.template_id where ii.invitation_id=${invitation.id} and i.status='active' order by i.sort_order,i.name_pl`));
+    const voteUsage = rows<Row>(await this.db.execute(sql`select i.template_id,count(*)::int used from votes v join items it on it.id=v.item_id join inventories i on i.id=it.inventory_id where v.invitation_id=${invitation.id} and v.invitation_guest_id=${participation.id} group by i.template_id`));
+    const votesUsedByTemplate = new Map(voteUsage.map((row) => [row.template_id, Number(row.used)]));
     for (const inventory of inventories) {
+      inventory.myVotesUsed = votesUsedByTemplate.get(inventory.template_id) ?? 0;
       inventory.fields = rows<Row>(await this.db.execute(sql`select id,key,type,guest_label_pl,guest_label_en,required,guest_visible,show_on_card,show_on_detail,filterable,options,sort_order from template_fields where template_id=${inventory.template_id} and status='active' order by sort_order,key`));
       const clauses: ReturnType<typeof sql>[] = [sql`inventory_id=${inventory.id} and status='active'`];
       const inventoryFilters = filterMap[inventory.id];

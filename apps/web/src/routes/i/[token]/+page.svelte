@@ -8,7 +8,7 @@
 
   type Field = { key:string; type:string; guest_label_pl:string; guest_label_en:string|null; guest_visible:boolean; show_on_card:boolean; show_on_detail:boolean; filterable:boolean; options:{key:string;labelPl:string;labelEn?:string|null}[] };
   type Item = { id:string; name_pl:string; name_en:string|null; description_pl:string|null; description_en:string|null; custom_values:Record<string,any>; quantity:number|null; unit:string|null; photoUrl:string|null; mySelection:boolean; myVote:number|null; aggregate?:Record<string,any> };
-  type Inventory = { id:string; name_pl:string; name_en:string|null; description_pl:string|null; description_en:string|null; interaction_mode:string; fields:Field[]; items:Item[] };
+  type Inventory = { id:string; name_pl:string; name_en:string|null; description_pl:string|null; description_en:string|null; interaction_mode:string; max_votes_per_guest:number|null; myVotesUsed:number; fields:Field[]; items:Item[] };
 
   let token = $derived(page.params.token);
   let language = $state<'pl'|'en'>('pl');
@@ -30,6 +30,7 @@
   const valueText = (value:any) => typeof value==='object'&&value ? text(value.pl,value.en) : String(value ?? '');
   function fieldValue(field:Field,value:any) { if(field.type==='boolean')return value?(tr('Yes')):(tr('No')); if(field.type==='single_choice')return optionLabel(field.options.find((option)=>option.key===value)??{labelPl:String(value??'')}); if(field.type==='multiple_choice')return Array.isArray(value)?value.map((key)=>optionLabel(field.options.find((option)=>option.key===key)??{labelPl:key})).join(', '):''; return valueText(value); }
   const currentInventory = $derived(inventories.find((inventory)=>inventory.id===activeInventory));
+  const votesLeft = $derived(currentInventory?.max_votes_per_guest == null ? 0 : Math.max(0,currentInventory.max_votes_per_guest-currentInventory.myVotesUsed));
   const visibleItems = $derived((currentInventory?.items ?? []).filter((item)=>!search || `${item.name_pl} ${item.name_en ?? ''}`.toLocaleLowerCase().includes(search.toLocaleLowerCase())));
 
   async function request(path:string, init:RequestInit={}) {
@@ -124,6 +125,12 @@
         {:else}<p class="no-items">{tr('No items match these filters.')}</p>{/each}</div>
       {/if}
     </main>
+    {#if currentInventory?.interaction_mode==='vote'&&currentInventory.max_votes_per_guest!==null}
+      <aside class="vote-quota" aria-label={tr('Votes remaining')}>
+        <div class="vote-quota-copy"><strong>{tr('Votes remaining')}</strong><span>{votesLeft} / {currentInventory.max_votes_per_guest}</span></div>
+        <div class="vote-quota-track" role="meter" aria-label={tr('Votes remaining')} aria-valuemin="0" aria-valuemax={currentInventory.max_votes_per_guest} aria-valuenow={votesLeft}><span style={`width:${currentInventory.max_votes_per_guest===0?0:(votesLeft/currentInventory.max_votes_per_guest)*100}%`}></span></div>
+      </aside>
+  {/if}
   {/if}
 </div>
 
@@ -136,5 +143,6 @@
   :global(html[data-theme="dark"] .topbar){background:#101612;border-color:#344138;color:#edf2eb}:global(html[data-theme="dark"] .wordmark){color:#edf2eb}:global(html[data-theme="dark"] .brand-tagline){color:#b4c0b6}:global(html[data-theme="dark"] .layout-choice){color:#e5ebe6}:global(.filter-field){display:grid;align-content:start;gap:.4rem}:global(.filter-label){font-size:.82rem;font-weight:700}:global(.choice-filter){display:grid;gap:.45rem}:global(.choice-filter label){display:grid;grid-template-columns:1.15rem minmax(0,1fr);align-items:center;gap:.45rem;font-size:.8rem;font-weight:500}:global(.choice-filter input){width:1rem;height:1rem;margin:0;padding:0;justify-self:center;accent-color:#315b40}:global(.choice-filter label span){line-height:1.25}
   @media(max-width:650px){.join-layout{grid-template-columns:1fr;gap:1rem;padding-top:3rem}.welcome{align-items:flex-start;flex-direction:column}.collection-heading{align-items:stretch;flex-direction:column}.collection-tools{align-items:stretch;flex-direction:column}.search{width:100%}.cards.layout-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.card-open img,.photo-placeholder{height:8rem}.cards.layout-compact{grid-template-columns:1fr}.modal dl{grid-template-columns:1fr;gap:.2rem}.modal dd{margin-bottom:.6rem}}
 
+  .catalogue{padding-bottom:7rem}.vote-quota{position:fixed;z-index:4;left:50%;bottom:max(.75rem,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(40rem,calc(100% - 1.5rem));padding:.75rem 1rem;border:1px solid #d6ded4;border-radius:1rem;background:#fffefa;box-shadow:0 .4rem 1.4rem #18251c24}.vote-quota-copy{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-bottom:.45rem;font-size:.86rem}.vote-quota-copy span{font-variant-numeric:tabular-nums;font-weight:750}.vote-quota-track{height:.55rem;overflow:hidden;border-radius:999px;background:#e5e9e2}.vote-quota-track span{display:block;height:100%;border-radius:inherit;background:#348453;transition:width .2s ease}:global(html[data-theme="dark"] .vote-quota){background:#17211b;border-color:#3a4b3f;color:#edf2eb}:global(html[data-theme="dark"] .vote-quota-track){background:#344238}
   .wordmark img{width:2rem;height:2rem;object-fit:contain;vertical-align:middle;margin-right:.45rem}
 </style>
