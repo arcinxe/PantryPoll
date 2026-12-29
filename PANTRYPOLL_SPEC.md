@@ -576,6 +576,7 @@ For translatable custom text/textarea values, store Polish and optional English 
 - `id` (internal UUID)
 - `credential_hash` (unique; hash of the persistent browser credential)
 - `last_nickname` (nullable)
+- `blocked_at` (nullable; when set, the browser identity cannot access any invitation)
 - `created_at`, `last_seen_at`
 
 **`invitation_guests`**
@@ -586,6 +587,14 @@ For translatable custom text/textarea values, store Polish and optional English 
 - `nickname` (name used in this invitation)
 - `joined_at`, `updated_at`
 - Unique constraint on `(invitation_id, guest_identity_id)`.
+
+**`guest_nickname_history`**
+
+- `guest_identity_id`
+- `invitation_id` (nullable when the invitation is deleted)
+- `nickname`
+- `set_at`
+- Records nickname choices for administrator review; existing participation names are backfilled during migration.
 
 **`selections`**
 
@@ -620,6 +629,7 @@ The API is illustrative; Codex may group endpoints differently while keeping a c
 - Items: list, create, update, archive/restore, reorder, photo upload/remove.
 - Invitations: create, list, detail, revoke, delete.
 - Results: retrieve invitation results and aggregate summaries.
+- Guests: list anonymous browser identities, inspect nickname history, and block or unblock an identity across invitations.
 
 All admin endpoints must require the administrator session.
 
@@ -712,6 +722,10 @@ The MVP is not complete until the following behaviours are covered by automated 
 - Changing a nickname does not create a new guest identity.
 - A guest's participation and nickname are scoped to the invitation.
 - A new browser can create a separate anonymous identity.
+- An administrator can inspect nickname history for a browser identity; guest endpoints never expose that history.
+- Blocking an identity denies access and mutations for already joined invitations and prevents joining future invitations.
+- Unblocking restores access to existing participation and permits joining future invitations.
+- Existing participation names are backfilled into the history; nickname changes made before the history feature cannot be reconstructed.
 
 ### Selection capacity
 

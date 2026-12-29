@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException, Inject, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
@@ -37,6 +37,25 @@ export class StocksyService {
 
   async currentAdmin(userId: string) {
     return rows<Row>(await this.db.execute(sql`select id, username from admin_users where id = ${userId}`))[0] ?? null;
+  }
+
+  async listGuestIdentities() {
+    return rows<Row>(await this.db.execute(sql`select gi.id,gi.last_nickname,gi.blocked_at,gi.created_at,gi.last_seen_at,count(distinct ig.invitation_id)::int invitation_count from guest_identities gi left join invitation_guests ig on ig.guest_identity_id=gi.id group by gi.id order by gi.blocked_at nulls first,gi.last_seen_at desc`));
+  }
+
+  async guestIdentityDetail(identityId:string) {
+    const identity=rows<Row>(await this.db.execute(sql`select id,last_nickname,blocked_at,created_at,last_seen_at from guest_identities where id=${identityId}`))[0];
+    if(!identity) throw new NotFoundException('Guest not found.');
+    const history=rows<Row>(await this.db.execute(sql`select h.nickname,h.set_at,h.invitation_id,coalesce(inv.internal_name,'') invitation_name from guest_nickname_history h left join invitations inv on inv.id=h.invitation_id where h.guest_identity_id=${identityId} order by h.set_at desc,h.id desc`));
+    return { ...identity, history };
+  }
+
+  async setGuestBlocked(identityId:string,blocked:boolean) {
+    const guest=rows<Row>(await this.db.execute(blocked
+      ? sql`update guest_identities set blocked_at=coalesce(blocked_at,now()) where id=${identityId} returning id,last_nickname,blocked_at`
+      : sql`update guest_identities set blocked_at=null where id=${identityId} returning id,last_nickname,blocked_at`))[0];
+    if(!guest) throw new NotFoundException('Guest not found.');
+    return guest;
   }
 
   async listTemplates() {
@@ -248,7 +267,8 @@ export class StocksyService {
       if(!active.length) throw new ConflictException('This invitation has expired or been revoked.');
       let credential = existingCredential;
       let identity: Row | undefined;
-      if (credential) identity = rows<Row>(await tx.execute(sql`select * from guest_identities where credential_hash=${tokenHash(credential)}`))[0];
+      if (credential) identity = rows<Row>(await tx.execute(sql`select * from guest_identities where credential_hash=${tokenHash(credential)} for update`))[0];
+      if (identity?.blocked_at) throw new ForbiddenException('Guest access has been blocked by the administrator.');
       if (!identity) {
         credential=randomToken();
         identity=rows<Row>(await tx.execute(sql`insert into guest_identities(credential_hash,last_nickname) values (${tokenHash(credential)},${nickname}) returning *`))[0];
@@ -256,6 +276,7 @@ export class StocksyService {
       if (!credential) throw new Error('Guest credential was not established.');
       identity=rows<Row>(await tx.execute(sql`update guest_identities set last_nickname=${nickname},last_seen_at=now() where id=${identity.id} returning *`))[0];
       const participation=rows<Row>(await tx.execute(sql`insert into invitation_guests(invitation_id,guest_identity_id,nickname) values (${invitation.id},${identity.id},${nickname}) on conflict(invitation_id,guest_identity_id) do update set nickname=excluded.nickname,updated_at=now() returning *`))[0];
+      await tx.execute(sql`insert into guest_nickname_history(guest_identity_id,invitation_id,nickname) values (${identity.id},${invitation.id},${nickname})`);
       const inventories = rows<Row>(await tx.execute(sql`select i.id,i.name_pl,i.name_en,i.description_pl,i.description_en,t.interaction_mode,t.max_votes_per_guest,t.id template_id from invitation_inventories ii join inventories i on i.id=ii.inventory_id join templates t on t.id=i.template_id where ii.invitation_id=${invitation.id} and i.status='active' order by i.sort_order`));
       return { token: credential, participationId: participation.id, nickname, lastNickname: identity.last_nickname ?? nickname, inventories };
     });
@@ -264,7 +285,8 @@ export class StocksyService {
   async guestIdentityHint(token:string,credential:string|undefined) {
     await this.getActiveInvitation(token);
     if(!credential) return {lastNickname:null,joined:false};
-    const identity=rows<Row>(await this.db.execute(sql`select last_nickname from guest_identities where credential_hash=${tokenHash(credential)}`))[0];
+    const identity=rows<Row>(await this.db.execute(sql`select last_nickname,blocked_at from guest_identities where credential_hash=${tokenHash(credential)}`))[0];
+    if(identity?.blocked_at) throw new ForbiddenException('Guest access has been blocked by the administrator.');
     return {lastNickname:identity?.last_nickname??null,joined:!!identity};
   }
 
@@ -328,6 +350,7 @@ export class StocksyService {
       if(!joined.length) throw new UnauthorizedException('Join this invitation to continue.');
       await tx.execute(sql`update invitation_guests set nickname=${nickname},updated_at=now() where id=${participation.id}`);
       await tx.execute(sql`update guest_identities set last_nickname=${nickname},last_seen_at=now() where id=${identity.id}`);
+      if(participation.nickname!==nickname) await tx.execute(sql`insert into guest_nickname_history(guest_identity_id,invitation_id,nickname) values (${identity.id},${invitation.id},${nickname})`);
       return { nickname };
     });
   }
@@ -441,6 +464,7 @@ export class StocksyService {
     if(!credential) throw new UnauthorizedException('Join this invitation to continue.');
     const identity=rows<Row>(await this.db.execute(sql`select * from guest_identities where credential_hash=${tokenHash(credential)}`))[0];
     if(!identity) throw new UnauthorizedException('Join this invitation to continue.');
+    if(identity.blocked_at) throw new ForbiddenException('Guest access has been blocked by the administrator.');
     const participation=rows<Row>(await this.db.execute(sql`select * from invitation_guests where invitation_id=${invitationId} and guest_identity_id=${identity.id}`))[0];
     if(!participation) throw new UnauthorizedException('Join this invitation to continue.');
     return {identity,participation};

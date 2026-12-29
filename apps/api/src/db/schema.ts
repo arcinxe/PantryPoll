@@ -65,13 +65,18 @@ export const invitationInventories = pgTable('invitation_inventories', {
 }, (t) => [primaryKey({ columns: [t.invitationId, t.inventoryId] })]);
 
 export const guestIdentities = pgTable('guest_identities', {
-  id: uuid('id').primaryKey().defaultRandom(), credentialHash: text('credential_hash').notNull().unique(), lastNickname: text('last_nickname'), createdAt: createdAt(), lastSeenAt: timestamp('last_seen_at', { withTimezone: true }).notNull().defaultNow()
+  id: uuid('id').primaryKey().defaultRandom(), credentialHash: text('credential_hash').notNull().unique(), lastNickname: text('last_nickname'), blockedAt: timestamp('blocked_at', { withTimezone: true }), createdAt: createdAt(), lastSeenAt: timestamp('last_seen_at', { withTimezone: true }).notNull().defaultNow()
 });
 
 export const invitationGuests = pgTable('invitation_guests', {
   id: uuid('id').primaryKey().defaultRandom(), invitationId: uuid('invitation_id').notNull().references(() => invitations.id, { onDelete: 'cascade' }),
   guestIdentityId: uuid('guest_identity_id').notNull().references(() => guestIdentities.id, { onDelete: 'cascade' }), nickname: text('nickname').notNull(), joinedAt: createdAt(), updatedAt: updatedAt()
 }, (t) => [unique('invitation_guests_invitation_identity_unique').on(t.invitationId, t.guestIdentityId), unique('invitation_guests_id_invitation_unique').on(t.id, t.invitationId)]);
+
+export const guestNicknameHistory = pgTable('guest_nickname_history', {
+  id: uuid('id').primaryKey().defaultRandom(), guestIdentityId: uuid('guest_identity_id').notNull().references(() => guestIdentities.id, { onDelete: 'cascade' }),
+  invitationId: uuid('invitation_id').references(() => invitations.id, { onDelete: 'set null' }), nickname: text('nickname').notNull(), setAt: timestamp('set_at', { withTimezone: true }).notNull().defaultNow()
+}, (t) => [index('guest_nickname_history_identity_set_at_idx').on(t.guestIdentityId, t.setAt)]);
 
 export const selections = pgTable('selections', {
   invitationId: uuid('invitation_id').notNull(), inventoryId: uuid('inventory_id').notNull(), itemId: uuid('item_id').notNull(), invitationGuestId: uuid('invitation_guest_id').notNull(), createdAt: createdAt()

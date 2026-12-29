@@ -31,6 +31,22 @@ export class StocksyController {
   async currentAdmin(@Req() request: AuthRequest) { return this.service.currentAdmin(request.adminUserId!); }
 
   @UseGuards(AdminGuard)
+  @Get('admin/guests')
+  listGuestIdentities() { return this.service.listGuestIdentities(); }
+
+  @UseGuards(AdminGuard)
+  @Get('admin/guests/:identityId')
+  guestIdentityDetail(@Param('identityId',ParseUUIDPipe) identityId:string) { return this.service.guestIdentityDetail(identityId); }
+
+  @UseGuards(AdminGuard)
+  @Post('admin/guests/:identityId/block')
+  blockGuest(@Param('identityId',ParseUUIDPipe) identityId:string,@Req() request:Request) { assertOrigin(request); return this.service.setGuestBlocked(identityId,true); }
+
+  @UseGuards(AdminGuard)
+  @Delete('admin/guests/:identityId/block')
+  unblockGuest(@Param('identityId',ParseUUIDPipe) identityId:string,@Req() request:Request) { assertOrigin(request); return this.service.setGuestBlocked(identityId,false); }
+
+  @UseGuards(AdminGuard)
   @Get('admin/templates')
   listTemplates() { return this.service.listTemplates(); }
 

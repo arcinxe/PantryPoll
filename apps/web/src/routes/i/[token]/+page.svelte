@@ -55,10 +55,10 @@
     document.documentElement.lang=language==='pl'?'pl-PL':'en-US';
     const languageChanged=(event:Event)=>{const next=(event as CustomEvent<'pl'|'en'>).detail;if(next==='pl'||next==='en')language=next;};
     window.addEventListener('stocksy-language-change',languageChanged);
-    const timer=window.setInterval(()=>{if(!needsJoin)void refresh().catch(()=>undefined);},5000);
+    const timer=window.setInterval(()=>{if(!needsJoin)void refresh().catch((e)=>{if(e instanceof Error&&e.message.includes('blocked')){inventories=[];needsJoin=false;error=tr('Your access has been blocked by the host.');}});},5000);
     void (async()=>{
       try { const hint=await request(`/api/guest/${token}/identity`); nickname=hint.lastNickname??''; await refresh(); needsJoin=false; }
-      catch(e) { if(e instanceof Error&&e.message==='Join this invitation to continue.') needsJoin=true; else if(e instanceof Error&&e.message.includes('revoked')) { needsJoin=false; error=tr('This invitation has been revoked.'); } else if(e instanceof Error&&e.message.includes('expired')) { needsJoin=false; error=tr('This invitation has expired.'); } else needsJoin=true; }
+      catch(e) { if(e instanceof Error&&e.message==='Join this invitation to continue.') needsJoin=true; else if(e instanceof Error&&e.message.includes('revoked')) { needsJoin=false; error=tr('This invitation has been revoked.'); } else if(e instanceof Error&&e.message.includes('expired')) { needsJoin=false; error=tr('This invitation has expired.'); } else if(e instanceof Error&&e.message.includes('blocked')) { needsJoin=false; error=tr('Your access has been blocked by the host.'); } else needsJoin=true; }
     })();
     return()=>{window.clearInterval(timer);window.removeEventListener('stocksy-language-change',languageChanged);};
   });

@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import * as schema from '../../src/db/schema';
 import { StocksyService } from '../../src/stocksy.service';
-import { BadRequestException, ConflictException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException } from '@nestjs/common';
 
 const databaseUrl=process.env.STOCKSY_TEST_DATABASE_URL;
 if(databaseUrl&&!new URL(databaseUrl).pathname.replace(/^\//,'').endsWith('_test')) throw new Error('STOCKSY_TEST_DATABASE_URL must point to a database whose name ends in _test.');
@@ -45,6 +45,26 @@ integration('PostgreSQL response invariants',()=>{
     const counts=await pool.query('select invitation_id,count(*)::int count from selections where item_id=$1 group by invitation_id',[item.id]);
     expect(counts.rows).toHaveLength(2);
     expect(counts.rows.every((row)=>row.count===1)).toBe(true);
+  });
+
+  it('records nickname history and blocks a browser identity across existing and future invitations',async()=>{
+    const template=await service.createTemplate({name:'Guest management fixture',interactionMode:'browse_only'});
+    const inventory=await service.createInventory({templateId:template.id,namePl:'Katalog'});
+    const first=await service.createInvitation({inventoryIds:[inventory.id],expiresAt:future()});
+    const guest=await service.joinInvitation(first.token,'First name');
+    await service.updateNickname(first.token,guest.token,'Second name');
+    const identityId=(await service.listGuestIdentities())[0].id as string;
+    const detail=await service.guestIdentityDetail(identityId);
+    expect(detail.history.map((entry:any)=>entry.nickname)).toEqual(['Second name','First name']);
+
+    await service.setGuestBlocked(identityId,true);
+    await expect(service.guestCatalogue(first.token,guest.token,{})).rejects.toBeInstanceOf(ForbiddenException);
+    await expect(service.guestIdentityHint(first.token,guest.token)).rejects.toBeInstanceOf(ForbiddenException);
+    const futureInvitation=await service.createInvitation({inventoryIds:[inventory.id],expiresAt:future()});
+    await expect(service.joinInvitation(futureInvitation.token,'Third name',guest.token)).rejects.toBeInstanceOf(ForbiddenException);
+
+    await service.setGuestBlocked(identityId,false);
+    await expect(service.guestCatalogue(first.token,guest.token,{})).resolves.toMatchObject({inventories:[expect.anything()]});
   });
 
   it('treats null as unlimited, zero as unavailable, and preserves claims above a lowered limit',async()=>{
