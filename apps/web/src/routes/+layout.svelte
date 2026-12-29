@@ -3,6 +3,7 @@
   let { children } = $props();
   let theme = $state<'system' | 'light' | 'dark'>('system');
   let effective = $state<'light' | 'dark'>('light');
+  let polish = $state(false);
 
   function applyTheme(next: 'system' | 'light' | 'dark') {
     theme = next;
@@ -14,18 +15,22 @@
   onMount(() => {
     const saved = localStorage.getItem('stocksy-theme');
     applyTheme(saved === 'light' || saved === 'dark' ? saved : 'system');
+    const syncLanguage = () => { polish = location.pathname.startsWith('/i/') && document.documentElement.lang.toLowerCase().startsWith('pl'); };
+    const languageObserver = new MutationObserver(syncLanguage);
+    languageObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    syncLanguage();
     const media = matchMedia('(prefers-color-scheme: dark)');
     const changed = () => { if (theme === 'system') applyTheme('system'); };
     media.addEventListener('change', changed);
-    return () => media.removeEventListener('change', changed);
+    return () => { media.removeEventListener('change', changed); languageObserver.disconnect(); };
   });
 </script>
 
 {@render children()}
 <div class="theme-control" aria-label="Color theme">
-  <label for="theme-choice">Theme</label>
+  <label for="theme-choice">{polish ? 'Motyw' : 'Theme'}</label>
   <select id="theme-choice" value={theme} onchange={(event) => applyTheme(event.currentTarget.value as 'system' | 'light' | 'dark')}>
-    <option value="system">Device</option><option value="light">Light</option><option value="dark">Dark</option>
+    <option value="system">{polish ? 'Urządzenie' : 'Device'}</option><option value="light">{polish ? 'Jasny' : 'Light'}</option><option value="dark">{polish ? 'Ciemny' : 'Dark'}</option>
   </select>
 </div>
 
@@ -37,8 +42,11 @@
   :global(html[data-theme="dark"] input),:global(html[data-theme="dark"] textarea),:global(html[data-theme="dark"] select){background:#1b221d!important;color:#e5ebe6!important;border-color:#48564b!important}
   :global(html[data-theme="dark"] .muted),:global(html[data-theme="dark"] .field-line),:global(html[data-theme="dark"] .result-item p),:global(html[data-theme="dark"] .modal p){color:#b4c0b6!important}
   :global(html[data-theme="dark"] .link-box){background:#1b221d!important;color:#e5ebe6!important;border-color:#48564b!important}
+  :global(html[data-theme="dark"] .filters){background:#222a25!important;color:#e5ebe6!important;border-color:#48564b!important}
+  :global(html[data-theme="dark"] .filters summary),:global(html[data-theme="dark"] .filters label){color:#e5ebe6!important}
   :global(html[data-theme="dark"] .sidebar){background:#101612!important}
   :global(html[data-theme="dark"] .theme-control){background:#222a25;color:#e5ebe6;border-color:#48564b}
   :global(html[data-theme="dark"] .included span),:global(html[data-theme="dark"] .aggregate-row),:global(html[data-theme="dark"] .result-item li){background:#2b352e;color:#e5ebe6;border-color:#3a463d}
+  :global(html[data-theme="dark"] .aggregate-row strong){background:#35443a!important;color:#f2f6f2!important}
   :global(html[data-theme="dark"] .page-title h1),:global(html[data-theme="dark"] h1),:global(html[data-theme="dark"] h2),:global(html[data-theme="dark"] h3){color:#e5ebe6}
 </style>

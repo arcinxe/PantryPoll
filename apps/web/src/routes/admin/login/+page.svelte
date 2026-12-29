@@ -19,7 +19,7 @@
 
 <svelte:head><title>Administrator sign in · Stocksy</title></svelte:head>
 <main class="page">
-  <a class="brand" href="/">Stocksy</a>
+  <a class="brand" href="/"><img src="/stocksy-mark.svg" alt="" />Stocksy</a>
   <section class="panel">
     <p class="eyebrow">Private workspace</p><h1>Welcome back</h1><p class="muted">Sign in to manage your catalogues and invitations.</p>
     <form onsubmit={submit}>
@@ -33,4 +33,6 @@
 
 <style>
   :global(*){box-sizing:border-box}:global(body){margin:0;background:#f5f3ed;color:#24342a;font-family:system-ui,sans-serif}.page{min-height:100vh;padding:2rem;display:grid;place-items:center}.brand{position:absolute;top:2rem;left:2rem;color:#244b38;text-decoration:none;font-weight:800;font-size:1.3rem}.panel{width:min(100%,30rem);padding:clamp(1.5rem,5vw,3rem);background:#fffefa;border:1px solid #d9ded3;border-radius:1.6rem;box-shadow:0 1.5rem 5rem #24342a12}.eyebrow{font-size:.72rem;letter-spacing:.13em;text-transform:uppercase;font-weight:750;color:#62735d}h1{font-size:2rem;margin:.5rem 0}.muted{color:#657168;line-height:1.55}form{display:grid;gap:1rem;margin-top:1.75rem}label{display:grid;gap:.45rem;font-weight:650;font-size:.9rem}input{width:100%;padding:.85rem 1rem;border:1px solid #cbd4c8;border-radius:.75rem;font:inherit;background:white}button{border:0;border-radius:999px;background:#244b38;color:white;padding:.9rem 1.2rem;font:inherit;font-weight:700;cursor:pointer}button:disabled{opacity:.6}.error{color:#a5362f}
+
+  .brand img{width:2rem;height:2rem;object-fit:contain;vertical-align:middle;margin-right:.45rem}
 </style>
