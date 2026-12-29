@@ -267,6 +267,14 @@ export const dictionaries: Record<Language, Dictionary> = {
     'Revoke invitation confirmation': 'Revoke invitation confirmation',
     'The inventory template could not be found.': 'The inventory template could not be found.',
 
+    'Thumbnail size': 'Thumbnail size',
+    'Small': 'Small',
+    'Medium': 'Medium',
+    'Large': 'Large',
+    'Layout': 'Layout',
+    'Grid': 'Grid',
+    'Compact list': 'Compact list',
+    'Large photo': 'Large photo',
   },
   pl: {
     'Theme': 'Motyw',
@@ -532,6 +540,14 @@ export const dictionaries: Record<Language, Dictionary> = {
     'Could not clear inventory responses.': 'Nie udało się wyczyścić odpowiedzi w katalogu.',
     'The inventory template could not be found.': 'Nie znaleziono szablonu katalogu.',
 
+    'Thumbnail size': 'Rozmiar miniatur',
+    'Small': 'Mały',
+    'Medium': 'Średni',
+    'Large': 'Duży',
+    'Layout': 'Układ',
+    'Grid': 'Siatka',
+    'Compact list': 'Kompaktowa lista',
+    'Large photo': 'Duże zdjęcie',
   }
 };
 
