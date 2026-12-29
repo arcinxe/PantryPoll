@@ -44,6 +44,11 @@
   :global(html[data-theme="dark"] .link-box){background:#1b221d!important;color:#e5ebe6!important;border-color:#48564b!important}
   :global(html[data-theme="dark"] .filters){background:#222a25!important;color:#e5ebe6!important;border-color:#48564b!important}
   :global(html[data-theme="dark"] .filters summary),:global(html[data-theme="dark"] .filters label){color:#e5ebe6!important}
+  :global(html[data-theme="dark"] .admin-shell .link){color:#b4dabb!important}
+  :global(html[data-theme="dark"] .admin-shell .link.danger){color:#f29a91!important}
+  :global(html[data-theme="dark"] .admin-shell .status.active){color:#83d99a!important}
+  :global(html[data-theme="dark"] .admin-shell .status.expired){color:#f0c77e!important}
+  :global(html[data-theme="dark"] .admin-shell .status.revoked){color:#f29a91!important}
   :global(html[data-theme="dark"] .sidebar){background:#101612!important}
   :global(html[data-theme="dark"] .theme-control){background:#222a25;color:#e5ebe6;border-color:#48564b}
   :global(html[data-theme="dark"] .included span),:global(html[data-theme="dark"] .aggregate-row),:global(html[data-theme="dark"] .result-item li){background:#2b352e;color:#e5ebe6;border-color:#3a463d}
