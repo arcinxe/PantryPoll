@@ -540,8 +540,14 @@ export function translate(language: Language, key: string): string {
 }
 
 export function chooseLanguage(preferred: readonly string[], saved?: string | null): Language {
-  if (saved === 'pl' || saved === 'en') return saved;
-  return preferred.some((language) => language.toLowerCase().startsWith('pl')) ? 'pl' : 'en';
+  if (saved && saved in dictionaries) return saved as Language;
+  const supported = Object.keys(dictionaries) as Language[];
+  for (const preference of preferred) {
+    const baseLanguage = preference.trim().toLowerCase().split('-')[0];
+    const match = supported.find((language) => language === baseLanguage);
+    if (match) return match;
+  }
+  return 'en';
 }
 export const chooseGuestLanguage = chooseLanguage;
 

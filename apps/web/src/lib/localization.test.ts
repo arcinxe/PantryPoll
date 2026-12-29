@@ -6,8 +6,9 @@ describe('guest localization', () => {
     expect(chooseGuestLanguage(['en-US'], 'pl')).toBe('pl');
   });
 
-  it('chooses Polish when it appears in the browser preference list', () => {
-    expect(chooseGuestLanguage(['en-US', 'pl-PL'])).toBe('pl');
+  it('chooses the first supported browser language and recognizes regional tags', () => {
+    expect(chooseGuestLanguage(['en-US', 'pl-PL'])).toBe('en');
+    expect(chooseGuestLanguage(['fr-FR', 'pl-PL', 'en-US'])).toBe('pl');
   });
 
   it('translates shared interface strings and falls back to the English key', () => {
