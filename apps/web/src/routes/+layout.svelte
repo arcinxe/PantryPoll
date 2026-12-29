@@ -1,5 +1,44 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   let { children } = $props();
+  let theme = $state<'system' | 'light' | 'dark'>('system');
+  let effective = $state<'light' | 'dark'>('light');
+
+  function applyTheme(next: 'system' | 'light' | 'dark') {
+    theme = next;
+    if (typeof localStorage !== 'undefined') localStorage.setItem('stocksy-theme', next);
+    effective = next === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : next;
+    document.documentElement.dataset.theme = effective;
+    document.documentElement.style.colorScheme = effective;
+  }
+  onMount(() => {
+    const saved = localStorage.getItem('stocksy-theme');
+    applyTheme(saved === 'light' || saved === 'dark' ? saved : 'system');
+    const media = matchMedia('(prefers-color-scheme: dark)');
+    const changed = () => { if (theme === 'system') applyTheme('system'); };
+    media.addEventListener('change', changed);
+    return () => media.removeEventListener('change', changed);
+  });
 </script>
 
 {@render children()}
+<div class="theme-control" aria-label="Color theme">
+  <label for="theme-choice">Theme</label>
+  <select id="theme-choice" value={theme} onchange={(event) => applyTheme(event.currentTarget.value as 'system' | 'light' | 'dark')}>
+    <option value="system">Device</option><option value="light">Light</option><option value="dark">Dark</option>
+  </select>
+</div>
+
+<style>
+  .theme-control{position:fixed;z-index:20;right:1rem;bottom:1rem;display:flex;align-items:center;gap:.45rem;padding:.45rem .6rem;border:1px solid #cbd4c8;border-radius:999px;background:#fffefa;color:#26352c;box-shadow:0 .25rem 1rem #17241d20;font:600 .75rem system-ui,sans-serif}
+  .theme-control select{border:0;background:transparent;color:inherit;font:inherit;cursor:pointer}
+  :global(html[data-theme="dark"] body){background:#151a17!important;color:#e5ebe6!important}
+  :global(html[data-theme="dark"] .panel),:global(html[data-theme="dark"] .card),:global(html[data-theme="dark"] .hero),:global(html[data-theme="dark"] .modal),:global(html[data-theme="dark"] .result-item),:global(html[data-theme="dark"] .aggregate-grid>section){background:#222a25!important;color:#e5ebe6!important;border-color:#3a463d!important}
+  :global(html[data-theme="dark"] input),:global(html[data-theme="dark"] textarea),:global(html[data-theme="dark"] select){background:#1b221d!important;color:#e5ebe6!important;border-color:#48564b!important}
+  :global(html[data-theme="dark"] .muted),:global(html[data-theme="dark"] .field-line),:global(html[data-theme="dark"] .result-item p),:global(html[data-theme="dark"] .modal p){color:#b4c0b6!important}
+  :global(html[data-theme="dark"] .link-box){background:#1b221d!important;color:#e5ebe6!important;border-color:#48564b!important}
+  :global(html[data-theme="dark"] .sidebar){background:#101612!important}
+  :global(html[data-theme="dark"] .theme-control){background:#222a25;color:#e5ebe6;border-color:#48564b}
+  :global(html[data-theme="dark"] .included span),:global(html[data-theme="dark"] .aggregate-row),:global(html[data-theme="dark"] .result-item li){background:#2b352e;color:#e5ebe6;border-color:#3a463d}
+  :global(html[data-theme="dark"] .page-title h1),:global(html[data-theme="dark"] h1),:global(html[data-theme="dark"] h2),:global(html[data-theme="dark"] h3){color:#e5ebe6}
+</style>
