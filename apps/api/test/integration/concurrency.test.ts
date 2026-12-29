@@ -247,10 +247,23 @@ integration('PostgreSQL response invariants',()=>{
     const guest=await service.joinInvitation(invitation.token,'Guest');
     await service.selectItem(invitation.token,guest.token,item.id,true);
     expect((await service.guestCatalogue(invitation.token,guest.token,{})).inventories[0].items[0].mySelection).toBe(true);
-    await expect(service.clearInvitationSelections(invitation.id)).resolves.toMatchObject({ok:true,cleared:1});
+    await expect(service.clearInventoryResponses(invitation.id,inventory.id)).resolves.toMatchObject({ok:true,cleared:1,interactionMode:'select'});
     const catalogue=await service.guestCatalogue(invitation.token,guest.token,{});
     expect(catalogue.inventories[0].items[0].mySelection).toBe(false);
     expect(catalogue.inventories[0].items[0].aggregate.selectedCount).toBe(0);
+  });
+
+  it('clears votes for only the selected inventory and guests see the cleared state',async()=>{
+    const template=await service.createTemplate({name:'Clear votes fixture',interactionMode:'vote'});
+    const inventory=await service.createInventory({templateId:template.id,namePl:'Głosy'});
+    const item=await service.createItem(inventory.id,{namePl:'Herbata'});
+    const invitation=await service.createInvitation({inventoryIds:[inventory.id],expiresAt:future(),showAggregateResponses:true});
+    const guest=await service.joinInvitation(invitation.token,'Guest');
+    await service.setVote(invitation.token,guest.token,item.id,1);
+    await expect(service.clearInventoryResponses(invitation.id,inventory.id)).resolves.toMatchObject({ok:true,cleared:1,interactionMode:'vote'});
+    const catalogue=await service.guestCatalogue(invitation.token,guest.token,{});
+    expect(catalogue.inventories[0].items[0].myVote).toBeNull();
+    expect(catalogue.inventories[0].items[0].aggregate).toMatchObject({upvotes:0,downvotes:0});
   });
 
   it('reports item warnings after an incompatible field change and retains archived field values',async()=>{

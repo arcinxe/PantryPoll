@@ -204,12 +204,21 @@ export class StocksyService {
     return { ok: true };
   }
 
-  async clearInvitationSelections(id: string) {
+  async clearInventoryResponses(invitationId: string, inventoryId: string) {
     return this.db.transaction(async (tx) => {
-      const invitation = rows<Row>(await tx.execute(sql`select id from invitations where id=${id} for update`))[0];
+      const invitation = rows<Row>(await tx.execute(sql`select id from invitations where id=${invitationId} for update`))[0];
       if (!invitation) throw new NotFoundException('Invitation not found.');
-      const deleted = rows<Row>(await tx.execute(sql`delete from selections where invitation_id=${id} returning item_id`));
-      return { ok: true, cleared: deleted.length };
+      const target = rows<Row>(await tx.execute(sql`select t.interaction_mode from invitation_inventories ii join inventories i on i.id=ii.inventory_id join templates t on t.id=i.template_id where ii.invitation_id=${invitationId} and ii.inventory_id=${inventoryId} for share of i,t`))[0];
+      if (!target) throw new NotFoundException('Inventory is not included in this invitation.');
+      if (target.interaction_mode === 'select') {
+        const deleted = rows<Row>(await tx.execute(sql`delete from selections where invitation_id=${invitationId} and inventory_id=${inventoryId} returning item_id`));
+        return { ok: true, cleared: deleted.length, interactionMode: 'select' };
+      }
+      if (target.interaction_mode === 'vote') {
+        const deleted = rows<Row>(await tx.execute(sql`delete from votes where invitation_id=${invitationId} and inventory_id=${inventoryId} returning item_id`));
+        return { ok: true, cleared: deleted.length, interactionMode: 'vote' };
+      }
+      return { ok: true, cleared: 0, interactionMode: 'browse_only' };
     });
   }
 

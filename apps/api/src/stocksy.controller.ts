@@ -120,8 +120,8 @@ export class StocksyController {
   revokeInvitation(@Param('id',ParseUUIDPipe) id:string,@Req() request:Request) { assertOrigin(request); return this.service.revokeInvitation(id); }
 
   @UseGuards(AdminGuard)
-  @Delete('admin/invitations/:id/selections')
-  clearInvitationSelections(@Param('id',ParseUUIDPipe) id:string,@Req() request:Request) { assertOrigin(request); return this.service.clearInvitationSelections(id); }
+  @Delete('admin/invitations/:id/inventories/:inventoryId/responses')
+  clearInventoryResponses(@Param('id',ParseUUIDPipe) id:string,@Param('inventoryId',ParseUUIDPipe) inventoryId:string,@Req() request:Request) { assertOrigin(request); return this.service.clearInventoryResponses(id,inventoryId); }
 
   @UseGuards(AdminGuard)
   @Delete('admin/invitations/:id')
