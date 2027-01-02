@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   viewBox="0 0 64 64"
+   version="1.1"
+   id="svg4"
+   sodipodi:docname="favicon.svg"
+   inkscape:version="1.4 (e7c3feb, 2024-10-09)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs4" />
+  <sodipodi:namedview
+     id="namedview4"
+     pagecolor="#505050"
+     bordercolor="#eeeeee"
+     borderopacity="1"
+     inkscape:showpageshadow="0"
+     inkscape:pageopacity="0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:zoom="29.03125"
+     inkscape:cx="32.017223"
+     inkscape:cy="32"
+     inkscape:window-width="3840"
+     inkscape:window-height="2085"
+     inkscape:window-x="0"
+     inkscape:window-y="0"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg4" />
+  <path
+     fill="#064b32"
+     d="M12 5h25a22 22 0 0 1 0 44h-5v10H12z"
+     id="path1" />
+  <path
+     fill="#fff4df"
+     d="M17 11h20a16 16 0 0 1 0 32H27v10a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3z"
+     id="path2" />
+  <g
+     fill="#35b8a2"
+     id="g4"
+     transform="translate(-0.55113025,-5.0290635)">
+    <rect
+       x="18.10549"
+       y="22.102261"
+       width="31"
+       height="3.2"
+       rx="1.6"
+       id="rect2" />
+    <rect
+       x="18.208826"
+       y="34.793327"
+       width="33.097954"
+       height="3.2"
+       rx="1.8913118"
+       id="rect3"
+       style="stroke-width:1.08723" />
+    <rect
+       x="18.068892"
+       y="48.035522"
+       width="9"
+       height="3.2"
+       rx="1.6"
+       id="rect4" />
+  </g>
+</svg>

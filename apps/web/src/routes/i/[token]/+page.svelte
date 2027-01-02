@@ -95,7 +95,7 @@
 <svelte:head><title>{currentInventory ? text(currentInventory.name_pl,currentInventory.name_en) : 'PantryPoll'} · PantryPoll</title><meta name="referrer" content="no-referrer" /></svelte:head>
 
 <div class="shell">
-  <header class="topbar"><div class="brand-lockup"><a class="wordmark" href="/"><img src="/pantrypoll-mark.svg" alt="" />PantryPoll</a><span class="brand-tagline">Gimme this, not that!</span></div><AppearanceControls /></header>
+  <header class="topbar"><div class="brand-lockup"><a class="wordmark" href="/"><img src="/pantrypoll-logo.png" alt="" />PantryPoll</a><span class="brand-tagline">Gimme this, not that!</span></div><AppearanceControls /></header>
   {#if error && !needsJoin && !inventories.length}
     <main class="empty"><p class="eyebrow">PantryPoll</p><h1>{error}</h1><p>{tr('Ask your host for a current invitation.')}</p></main>
   {:else if needsJoin}
@@ -149,5 +149,5 @@
   @media(max-width:650px){.join-layout{grid-template-columns:1fr;gap:1rem;padding-top:3rem}.welcome{align-items:flex-start;flex-direction:column}.collection-heading{align-items:stretch;flex-direction:column}.collection-tools{align-items:stretch;flex-direction:column}.search{width:100%}.cards.layout-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.card-open img,.photo-placeholder{height:8rem}.cards.layout-compact{grid-template-columns:1fr}.modal dl{grid-template-columns:1fr;gap:.2rem}.modal dd{margin-bottom:.6rem}}
 
   .catalogue{padding-bottom:7rem}.vote-quota{position:fixed;z-index:4;left:50%;bottom:max(.75rem,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(40rem,calc(100% - 1.5rem));padding:.75rem 1rem;border:1px solid #d6ded4;border-radius:1rem;background:#fffefa;box-shadow:0 .4rem 1.4rem #18251c24}.vote-quota-copy{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-bottom:.45rem;font-size:.86rem}.vote-quota-copy span{font-variant-numeric:tabular-nums;font-weight:750}.vote-quota-track{height:.55rem;overflow:hidden;border-radius:999px;background:#e5e9e2}.vote-quota-track span{display:block;height:100%;border-radius:inherit;background:#348453;transition:width .2s ease}:global(html[data-theme="dark"] .vote-quota){background:#17211b;border-color:#3a4b3f;color:#edf2eb}:global(html[data-theme="dark"] .vote-quota-track){background:#344238}
-  .wordmark img{width:2rem;height:2rem;object-fit:contain;vertical-align:middle;margin-right:.45rem}
+  .wordmark img{width:2.4rem;height:2.4rem;object-fit:contain;vertical-align:middle;margin-right:.45rem}
 </style>
