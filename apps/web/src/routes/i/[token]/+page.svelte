@@ -21,6 +21,7 @@
   let filters = $state<Record<string,Record<string,any>>>({});
   let search = $state('');
   let itemLayout = $state<'grid'|'compact'|'large-photo'>('grid');
+  let widePhotos = $state<Record<string,boolean>>({});
   let busy = $state(false);
   let message = $state('');
   let error = $state('');
@@ -85,6 +86,7 @@
       await refresh();
     } catch(e) { error=e instanceof Error?e.message:'Could not update vote.'; await refresh().catch(()=>undefined); }
   }
+  function setPhotoAspect(itemId:string,image:HTMLImageElement) { widePhotos[itemId]=image.naturalWidth/image.naturalHeight>4/3; }
   function setFilter(key:string,value:any) { filters={...filters,[activeInventory]:{...(filters[activeInventory]??{}),[key]:value}}; }
   function clearFilter(key:string) { const next={...(filters[activeInventory]??{})}; delete next[key]; filters={...filters,[activeInventory]:next}; }
   function toggleFilterOption(key:string,option:string,checked:boolean) { const selected=(filters[activeInventory]?.[key]??[]) as string[]; const next=checked?[...new Set([...selected,option])]:selected.filter((value)=>value!==option); if(next.length)setFilter(key,next);else clearFilter(key); }
@@ -120,7 +122,7 @@
         {#if error}<p class="notice error" role="alert">{error}</p>{/if}{#if message}<p class="notice success" role="status">{message}</p>{/if}
         <div class={`cards layout-${itemLayout}`}>{#each visibleItems as item (item.id)}
           <article class="card"><button class="card-open" onclick={()=>detail=item} aria-label={`${tr('Details:')} ${text(item.name_pl,item.name_en)}`}>
-            {#if item.photoUrl}<img src={item.photoUrl} alt="" loading="lazy" />{:else}<div class="photo-placeholder"><span>✳</span></div>{/if}
+            {#if item.photoUrl}<img src={item.photoUrl} alt="" loading="lazy" class:wide-photo={widePhotos[item.id]} onload={(event)=>setPhotoAspect(item.id,event.currentTarget as HTMLImageElement)} />{:else}<div class="photo-placeholder"><span>✳</span></div>{/if}
             <div class="card-title"><h3>{text(item.name_pl,item.name_en)}</h3></div></button>
             <div class="card-content">{#each currentInventory.fields.filter((field)=>field.guest_visible&&field.show_on_card&&item.custom_values?.[field.key]!==undefined) as field}<p class={{'field-line':true,'choice-field-line':hasChoiceValues(field)}}><span>{label(field)}</span> {#if hasChoiceValues(field)}<span class="choice-values">{#each selectedOptions(field,item.custom_values[field.key]) as option}<span class="choice-value">{optionLabel(option)}{#if optionDescription(option)}<details class="choice-info"><summary aria-label={`${tr('More information about')} ${optionLabel(option)}`}>i</summary><span class="choice-info-text">{optionDescription(option)}</span></details>{/if}</span>{/each}</span>{:else}{fieldValue(field,item.custom_values[field.key])}{/if}</p>{/each}
             </div>
@@ -149,5 +151,6 @@
   @media(max-width:650px){.join-layout{grid-template-columns:1fr;gap:1rem;padding-top:3rem}.welcome{align-items:flex-start;flex-direction:column}.collection-heading{align-items:stretch;flex-direction:column}.collection-tools{align-items:stretch;flex-direction:column}.search{width:100%}.cards.layout-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.card-open img,.photo-placeholder{height:8rem}.cards.layout-compact{grid-template-columns:1fr}.modal dl{grid-template-columns:1fr;gap:.2rem}.modal dd{margin-bottom:.6rem}}
 
   .catalogue{padding-bottom:7rem}.vote-quota{position:fixed;z-index:4;left:50%;bottom:max(.75rem,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(40rem,calc(100% - 1.5rem));padding:.75rem 1rem;border:1px solid #d6ded4;border-radius:1rem;background:#fffefa;box-shadow:0 .4rem 1.4rem #18251c24}.vote-quota-copy{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-bottom:.45rem;font-size:.86rem}.vote-quota-copy span{font-variant-numeric:tabular-nums;font-weight:750}.vote-quota-track{height:.55rem;overflow:hidden;border-radius:999px;background:#e5e9e2}.vote-quota-track span{display:block;height:100%;border-radius:inherit;background:#348453;transition:width .2s ease}:global(html[data-theme="dark"] .vote-quota){background:#17211b;border-color:#3a4b3f;color:#edf2eb}:global(html[data-theme="dark"] .vote-quota-track){background:#344238}
+  .card-title{padding:.75rem 1rem .15rem}.card-title h3{margin:0 0 .45rem}.cards.layout-grid .card-open img,.cards.layout-grid .photo-placeholder{height:auto;aspect-ratio:4/3}.cards.layout-grid .card-open img{object-fit:cover}.cards.layout-grid .card-open img.wide-photo{object-fit:contain;background:#fff}.cards.layout-grid .photo-placeholder{display:grid}
   .wordmark img{width:2.4rem;height:2.4rem;object-fit:contain;vertical-align:middle;margin-right:.45rem}
 </style>
