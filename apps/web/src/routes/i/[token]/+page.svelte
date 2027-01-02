@@ -89,6 +89,7 @@
   function clearFilter(key:string) { const next={...(filters[activeInventory]??{})}; delete next[key]; filters={...filters,[activeInventory]:next}; }
   function toggleFilterOption(key:string,option:string,checked:boolean) { const selected=(filters[activeInventory]?.[key]??[]) as string[]; const next=checked?[...new Set([...selected,option])]:selected.filter((value)=>value!==option); if(next.length)setFilter(key,next);else clearFilter(key); }
   function optionLabel(option:ChoiceOption) { return text(option.labelPl,option.labelEn); }
+  function sortedOptions(options:ChoiceOption[]) { return [...options].sort((a,b)=>optionLabel(a).localeCompare(optionLabel(b),language==='pl'?'pl-PL':'en-US',{sensitivity:'base'})); }
   function optionDescription(option:ChoiceOption) { return text(option.descriptionPl,option.descriptionEn); }
 </script>
 
@@ -112,7 +113,7 @@
               {#if field.type==='short_text'||field.type==='long_text'}<input value={filters[activeInventory]?.[field.key]??''} oninput={(event)=>setFilter(field.key,event.currentTarget.value)} />
               {:else if field.type==='number'}<div class="range"><input type="number" placeholder={tr('Min')} value={filters[activeInventory]?.[field.key]?.min??''} oninput={(event)=>setFilter(field.key,{...(filters[activeInventory]?.[field.key]??{}),min:event.currentTarget.value===''?undefined:Number(event.currentTarget.value)})} /><input type="number" placeholder={tr('Max')} value={filters[activeInventory]?.[field.key]?.max??''} oninput={(event)=>setFilter(field.key,{...(filters[activeInventory]?.[field.key]??{}),max:event.currentTarget.value===''?undefined:Number(event.currentTarget.value)})} /></div>
               {:else if field.type==='boolean'}<select value={filters[activeInventory]?.[field.key]===undefined?'':String(filters[activeInventory][field.key])} onchange={(event)=>event.currentTarget.value===''?clearFilter(field.key):setFilter(field.key,event.currentTarget.value==='true')}><option value="">{tr('Any')}</option><option value="true">{tr('Yes')}</option><option value="false">{tr('No')}</option></select>
-              {:else if field.type==='multiple_choice'}<div class="choice-filter">{#each field.options as option}<label><input type="checkbox" checked={(filters[activeInventory]?.[field.key]??[]).includes(option.key)} onchange={(event)=>toggleFilterOption(field.key,option.key,event.currentTarget.checked)} /><span>{optionLabel(option)}</span></label>{/each}</div>
+              {:else if field.type==='multiple_choice'}<div class="choice-filter">{#each sortedOptions(field.options) as option}<label><input type="checkbox" checked={(filters[activeInventory]?.[field.key]??[]).includes(option.key)} onchange={(event)=>toggleFilterOption(field.key,option.key,event.currentTarget.checked)} /><span>{optionLabel(option)}</span></label>{/each}</div>
               {:else}<select value={filters[activeInventory]?.[field.key]??''} onchange={(event)=>event.currentTarget.value?setFilter(field.key,event.currentTarget.value):clearFilter(field.key)}><option value="">{tr('Any')}</option>{#each field.options as option}<option value={option.key}>{optionLabel(option)}</option>{/each}</select>{/if}
             </div>
           {/each}<button class="filter-apply" onclick={refresh}>{tr('Apply filters')}</button></div></details>
