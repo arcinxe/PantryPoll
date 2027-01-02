@@ -10,7 +10,7 @@ import { DB, StocksyDatabase } from './db/database.module';
 import { resultRows } from './db/query';
 
 type Row = Record<string, any>;
-type Field = { key: string; type: string; required: boolean; status: string; options: Array<{ key: string; labelPl: string; labelEn?: string | null }> };
+type Field = { key: string; type: string; required: boolean; status: string; options: Array<{ key: string; labelPl: string; labelEn?: string | null; descriptionPl?: string | null; descriptionEn?: string | null }> };
 const tokenHash = (value: string) => createHash('sha256').update(value).digest('hex');
 const randomToken = () => randomBytes(32).toString('base64url');
 const rows = <T extends Row>(result: unknown) => resultRows<T>(result);
@@ -486,7 +486,9 @@ function parseOptions(value:unknown,type:string) {
   return value.map((option) => {
     if(!isRecord(option)) throw new BadRequestException('Each choice option must be an object.');
     const key=requiredText(option.key,'Choice option key'); if(!/^[a-z][a-z0-9_]{0,62}$/.test(key)||keys.has(key)) throw new BadRequestException('Choice option keys must be unique stable lowercase keys.'); keys.add(key);
-    return {key,labelPl:requiredText(option.labelPl,'Polish choice label'),labelEn:nullableText(option.labelEn)};
+    const descriptionPl=nullableText(option.descriptionPl);
+    const descriptionEn=nullableText(option.descriptionEn);
+    return {key,labelPl:requiredText(option.labelPl,'Polish choice label'),labelEn:nullableText(option.labelEn),descriptionPl,descriptionEn};
   });
 }
 function customValueProblems(fields:Field[],value:unknown) {
